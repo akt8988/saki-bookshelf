@@ -147,6 +147,22 @@
   .book h3{font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.5;margin-top:10px;}
   .book .meta{margin-top:2px;}
   .empty{color:var(--muted);font-size:14px;padding:12px 0;}
+  .shelf-note{color:var(--muted);font-size:12.5px;letter-spacing:.06em;margin-bottom:16px;}
+  .shelf-more{text-align:center;margin-top:32px;}
+  .btn-line{
+    background:none;border:1px solid var(--line);color:var(--sub);
+    font-size:14px;padding:11px 22px;
+  }
+  .btn-line:hover{background:var(--line-faint);}
+  .book .added{color:var(--faint);font-size:12px;margin-top:5px;letter-spacing:.04em;}
+  .del-btn{
+    margin-top:9px;background:none;border:1px solid var(--line-soft);color:#B0552F;
+    font-size:12.5px;padding:5px 14px;border-radius:999px;
+  }
+  .del-btn:hover{background:#FBF1EA;}
+  .modal .desc{color:var(--sub);font-size:14px;margin-top:8px;line-height:1.75;}
+  .btn-danger{background:#B0552F;}
+  .btn-danger:hover{background:#96431F;}
 
   footer{
     margin-top:72px;padding-top:20px;border-top:1px solid var(--line-soft);
@@ -208,13 +224,17 @@
     <div class="rec-grid" id="recGrid"></div>
   </section>
 
-  <section>
+  <section id="shelfSection">
     <div class="sec-head reveal">
       <div class="over">My Bookshelf</div>
       <h2>本棚</h2>
     </div>
+    <p class="shelf-note" id="shelfNote" hidden>登録した日の古い順に並んでいます</p>
     <div class="grid" id="bookGrid"></div>
     <p class="empty" id="emptyMsg" hidden>まだ本がありません。最初の1冊を追加してみてください。</p>
+    <div class="shelf-more">
+      <button type="button" class="btn-line" id="shelfToggle" hidden>全ての本を見る</button>
+    </div>
   </section>
 
   <footer>夜中の2時に、新しい本の情報と表紙が追加されます</footer>
@@ -234,8 +254,21 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="delModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delModalTitle">
+    <h2 id="delModalTitle">本を削除しますか？</h2>
+    <p class="desc" id="delText"></p>
+    <p class="form-msg" id="delMsg"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="cancelDel">やめる</button>
+      <button type="button" class="btn-danger" id="confirmDel">削除する</button>
+    </div>
+  </div>
+</div>
+
 <script>
   var RELAY_URL = "https://saki-bookshelf-relay.onrender.com/api/bookshelf/submit";
+  var DELETE_URL = "https://saki-bookshelf-relay.onrender.com/api/bookshelf/delete";
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -250,19 +283,73 @@
     return '<div class="cover"></div>';
   }
 
-  function render(data){
-    var books = data.books || [];
+  var shelfData = null;
+  var shelfView = "random";
+  var randomPick = [];
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function fmtDate(s){
+    var p = String(s || "").split("-");
+    if (p.length !== 3) return s || "";
+    return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日";
+  }
+
+  function updateCount(){
+    var books = (shelfData && shelfData.books) || [];
     document.getElementById("count").innerHTML =
       books.length ? '<span class="num">' + books.length + '</span><span class="unit">冊</span><span class="note">の本が並んでいます</span>' : "";
+  }
 
+  function renderShelf(){
+    var books = (shelfData && shelfData.books) || [];
     var grid = document.getElementById("bookGrid");
+    var note = document.getElementById("shelfNote");
+    var toggle = document.getElementById("shelfToggle");
     document.getElementById("emptyMsg").hidden = books.length > 0;
-    grid.innerHTML = books.map(function(b){
+    toggle.hidden = books.length === 0;
+    var list;
+    if (shelfView === "all"){
+      list = books.slice().sort(function(a, b){
+        return String(a.added || "").localeCompare(String(b.added || ""));
+      });
+      note.hidden = books.length === 0;
+      toggle.textContent = "もどる";
+    } else {
+      list = randomPick;
+      note.hidden = true;
+      toggle.textContent = "全ての本を見る（" + books.length + "冊）";
+    }
+    grid.innerHTML = list.map(function(b){
+      var extra = "";
+      if (shelfView === "all"){
+        extra = (b.added ? '<p class="added">登録日：' + esc(fmtDate(b.added)) + "</p>" : "") +
+          '<button type="button" class="del-btn" data-del="' + esc(b.id) + '">削除する</button>';
+      }
       return '<article class="book reveal">' + coverHTML(b) +
         "<h3>" + esc(b.title) + "</h3>" +
         '<p class="meta">' + esc(b.author) + (b.year ? " ・ " + esc(b.year) + "年" : "") + "</p>" +
-        "</article>";
+        extra + "</article>";
     }).join("");
+    grid.querySelectorAll("[data-del]").forEach(function(el){
+      el.addEventListener("click", function(){ openDel(el.getAttribute("data-del")); });
+    });
+    observeReveals();
+  }
+
+  function render(data){
+    shelfData = data;
+    var books = data.books || [];
+    updateCount();
+    randomPick = shuffle(books).slice(0, 6);
+    renderShelf();
 
     var rec = data.recommendations;
     if (rec && rec.picks && rec.picks.length){
@@ -329,7 +416,7 @@
   document.getElementById("openAdd").addEventListener("click", openModal);
   document.getElementById("cancelAdd").addEventListener("click", closeModal);
   modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape"){ closeModal(); closeDel(); } });
 
   form.addEventListener("submit", async function(e){
     e.preventDefault();
@@ -359,6 +446,69 @@
       msg.textContent = "今は送信できませんでした。時間をおいて、もう一度試してください。";
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  /* ---------- shelf view toggle ---------- */
+  document.getElementById("shelfToggle").addEventListener("click", function(){
+    if (shelfView === "random"){
+      shelfView = "all";
+      renderShelf();
+      document.getElementById("shelfSection").scrollIntoView({behavior: "smooth", block: "start"});
+    } else {
+      shelfView = "random";
+      randomPick = shuffle((shelfData && shelfData.books) || []).slice(0, 6);
+      renderShelf();
+    }
+  });
+
+  /* ---------- delete ---------- */
+  var delModal = document.getElementById("delModal");
+  var delMsg = document.getElementById("delMsg");
+  var confirmDelBtn = document.getElementById("confirmDel");
+  var delTarget = null;
+
+  function openDel(id){
+    var book = ((shelfData && shelfData.books) || []).find(function(b){ return b.id === id; });
+    if (!book) return;
+    delTarget = id;
+    document.getElementById("delText").textContent = "『" + book.title + "』を本棚から削除します。";
+    delMsg.className = "form-msg";
+    delMsg.textContent = "";
+    confirmDelBtn.disabled = false;
+    delModal.classList.add("open");
+  }
+  function closeDel(){ delModal.classList.remove("open"); delTarget = null; }
+  document.getElementById("cancelDel").addEventListener("click", closeDel);
+  delModal.addEventListener("click", function(e){ if (e.target === delModal) closeDel(); });
+
+  confirmDelBtn.addEventListener("click", async function(){
+    if (!delTarget) return;
+    var id = delTarget;
+    confirmDelBtn.disabled = true;
+    delMsg.className = "form-msg";
+    delMsg.textContent = "削除しています…（少し時間がかかることがあります）";
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 90000);
+    try {
+      var r = await fetch(DELETE_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({id: id}),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!r.ok) throw new Error("bad status");
+      shelfData.books = shelfData.books.filter(function(b){ return b.id !== id; });
+      randomPick = randomPick.filter(function(b){ return b.id !== id; });
+      closeDel();
+      updateCount();
+      renderShelf();
+    } catch (err) {
+      clearTimeout(timer);
+      confirmDelBtn.disabled = false;
+      delMsg.className = "form-msg err";
+      delMsg.textContent = "今は削除できませんでした。時間をおいて、もう一度試してください。";
     }
   });
 </script>
