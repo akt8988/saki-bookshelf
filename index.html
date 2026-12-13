@@ -60,17 +60,36 @@
   .count .unit{font-size:15px;color:var(--sub);}
   .count .note{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-left:6px;}
 
-  /* ---------- add form ---------- */
-  .add-card{
-    margin-top:36px;background:var(--surface);
-    border:1px solid var(--line-soft);border-radius:12px;
-    padding:22px 22px 18px;
+  /* ---------- add button & modal ---------- */
+  .add-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;margin-top:36px;padding:17px 20px;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.08em;color:var(--ink);
+    cursor:pointer;transition:border-color .2s ease;
   }
-  .add-card h2{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.05em;}
-  .add-card p{color:var(--sub);font-size:13px;margin-top:4px;}
-  form{display:flex;gap:10px;margin-top:14px;}
+  .add-btn:hover{border-color:var(--accent);background:var(--surface);}
+  .add-btn:active{transform:scale(.99);}
+  .add-btn .plus{font-family:var(--sans);font-weight:300;font-size:21px;color:var(--accent);line-height:1;}
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(63,55,45,.45);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal{
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;
+    width:100%;max-width:420px;padding:26px 24px 20px;
+    transform:translateY(10px);transition:transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .modal-overlay.open .modal{transform:none;}
+  .modal h2{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.05em;}
+  .modal form{margin-top:16px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+  .btn-ghost{background:none;border:1px solid var(--line);color:var(--sub);}
+  .btn-ghost:hover{background:var(--line-faint);}
   input[type="text"]{
-    flex:1;min-width:0;font-size:16px;font-family:var(--sans);
+    width:100%;font-size:16px;font-family:var(--sans);
     padding:12px 14px;border:1px solid var(--line);border-radius:12px;
     background:#FFF;color:var(--ink);outline:none;
   }
@@ -154,6 +173,7 @@
     .reveal{opacity:1;transform:none;transition:none;}
     .rise{opacity:1;animation:none;}
     .top-rule{animation:none;}
+    .modal,.modal-overlay{transition:none;}
   }
 
   @media (max-width:640px){
@@ -178,15 +198,7 @@
     <p class="count rise d3" id="count"></p>
   </header>
 
-  <div class="add-card rise d4">
-    <h2>新しい本を追加</h2>
-    <p>タイトルだけで大丈夫です。著者や出版年、表紙は夜のうちに調べて並べます。</p>
-    <form id="addForm">
-      <input type="text" id="titleInput" placeholder="本のタイトル" autocomplete="off" maxlength="200">
-      <button type="submit" id="addBtn">追加する</button>
-    </form>
-    <p class="form-msg" id="formMsg"></p>
-  </div>
+  <button type="button" class="add-btn rise d4" id="openAdd"><span class="plus" aria-hidden="true">+</span>新しい本を追加</button>
 
   <section id="recSection" hidden>
     <div class="sec-head reveal">
@@ -206,6 +218,20 @@
   </section>
 
   <footer>夜中の2時に、新しい本の情報と表紙が追加されます</footer>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <h2 id="addModalTitle">本のタイトルを入力</h2>
+    <form id="addForm">
+      <input type="text" id="titleInput" placeholder="本のタイトル" autocomplete="off" maxlength="200">
+      <p class="form-msg" id="formMsg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelAdd">閉じる</button>
+        <button type="submit" id="addBtn">追加する</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -291,6 +317,19 @@
   var input = document.getElementById("titleInput");
   var btn = document.getElementById("addBtn");
   var msg = document.getElementById("formMsg");
+  var modal = document.getElementById("addModal");
+
+  function openModal(){
+    msg.className = "form-msg";
+    msg.textContent = "";
+    modal.classList.add("open");
+    setTimeout(function(){ input.focus(); }, 80);
+  }
+  function closeModal(){ modal.classList.remove("open"); }
+  document.getElementById("openAdd").addEventListener("click", openModal);
+  document.getElementById("cancelAdd").addEventListener("click", closeModal);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
 
   form.addEventListener("submit", async function(e){
     e.preventDefault();
@@ -313,6 +352,7 @@
       input.value = "";
       msg.className = "form-msg ok";
       msg.textContent = "登録しました。明日の朝、表紙つきで本棚に並びます。";
+      setTimeout(closeModal, 2000);
     } catch (err) {
       clearTimeout(timer);
       msg.className = "form-msg err";
