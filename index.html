@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>私の本棚</title>
+<meta name="description" content="お気に入りの本を集める、小さな本棚です。">
+<meta name="theme-color" content="#F6F1E9">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#F6F1E9;
+    --surface:#FFFDF8;
+    --ink:#4A4038;
+    --sub:#8A7A66;
+    --muted:#AC9B83;
+    --line:#E3D9C7;
+    --accent:#A4713F;
+    --accent-deep:#8A5A2E;
+    --chip:#EFE6D6;
+    --chip2:#E9E4D8;
+    --shadow:0 10px 30px rgba(112, 88, 58, .10);
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","MS Mincho",serif;
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.7;
+    padding:0 20px 64px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+
+  /* ---------- header ---------- */
+  header{padding:56px 0 8px;text-align:left;}
+  .over{
+    font-size:11px;letter-spacing:.34em;color:var(--muted);
+    text-transform:uppercase;margin-bottom:14px;font-weight:600;
+  }
+  h1{
+    font-family:var(--serif);font-weight:600;
+    font-size:44px;letter-spacing:.08em;line-height:1.25;
+  }
+  .lead{margin-top:14px;color:var(--sub);font-size:14.5px;}
+  .count{margin-top:6px;color:var(--muted);font-size:12.5px;letter-spacing:.06em;}
+
+  /* ---------- add form ---------- */
+  .add-card{
+    margin-top:34px;background:var(--surface);
+    border:1px solid var(--line);border-radius:18px;
+    padding:22px 22px 18px;box-shadow:var(--shadow);
+  }
+  .add-card h2{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.05em;}
+  .add-card p{color:var(--sub);font-size:13px;margin-top:4px;}
+  form{display:flex;gap:10px;margin-top:14px;}
+  input[type="text"]{
+    flex:1;min-width:0;font-size:16px;font-family:var(--sans);
+    padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    background:#FFF;color:var(--ink);outline:none;
+  }
+  input[type="text"]:focus{border-color:var(--accent);}
+  button{
+    font-family:var(--sans);font-size:15px;font-weight:600;
+    background:var(--accent);color:#FFF;border:none;border-radius:12px;
+    padding:12px 22px;cursor:pointer;white-space:nowrap;
+    transition:background .2s ease, transform .1s ease;
+  }
+  button:hover{background:var(--accent-deep);}
+  button:active{transform:scale(.98);}
+  button:disabled{background:var(--muted);cursor:wait;}
+  .form-msg{font-size:13px;margin-top:10px;min-height:1.4em;color:var(--sub);}
+  .form-msg.ok{color:var(--accent-deep);}
+  .form-msg.err{color:#B0552F;}
+
+  /* ---------- sections ---------- */
+  section{margin-top:52px;}
+  .sec-head{margin-bottom:20px;}
+  .sec-head .over{margin-bottom:6px;}
+  .sec-head h2{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.06em;}
+
+  /* ---------- recommendations ---------- */
+  .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .rec-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;display:flex;gap:18px;box-shadow:var(--shadow);
+  }
+  .rec-card .cover{
+    width:104px;flex-shrink:0;aspect-ratio:3/4;border-radius:8px;overflow:hidden;
+    background:#EFE9DD;box-shadow:0 4px 14px rgba(112,88,58,.16);
+  }
+  .rec-card .cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .rec-body{min-width:0;}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:3px 10px;border-radius:999px;margin-bottom:8px;
+  }
+  .tag.similar{background:var(--chip);color:var(--accent-deep);}
+  .tag.discovery{background:var(--chip2);color:#6E6252;}
+  .rec-body h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.4;}
+  .meta{color:var(--muted);font-size:12.5px;margin-top:3px;}
+  .reason{color:var(--sub);font-size:13.5px;margin-top:8px;line-height:1.75;}
+
+  /* ---------- bookshelf ---------- */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 20px;
+  }
+  .book .cover{
+    aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#EFE9DD;
+    box-shadow:0 6px 18px rgba(112,88,58,.14);
+  }
+  .book .cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .book h3{font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.5;margin-top:10px;}
+  .book .meta{margin-top:2px;}
+  .empty{color:var(--muted);font-size:14px;padding:12px 0;}
+
+  footer{
+    margin-top:72px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:12.5px;text-align:center;letter-spacing:.04em;
+  }
+
+  /* ---------- motion ---------- */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+  }
+
+  @media (max-width:640px){
+    body{padding:0 16px 52px;}
+    header{padding-top:40px;}
+    h1{font-size:34px;}
+    .rec-grid{grid-template-columns:1fr;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:22px 14px;}
+    form{flex-direction:row;}
+    button{padding:12px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="over reveal">Reading Record</div>
+    <h1 class="reveal">私の本棚</h1>
+    <p class="lead reveal">お気に入りの本を集める、小さな本棚です。</p>
+    <p class="count reveal" id="count"></p>
+  </header>
+
+  <div class="add-card reveal">
+    <h2>新しい本を追加</h2>
+    <p>タイトルだけで大丈夫です。著者や出版年、表紙は夜のうちに調べて並べます。</p>
+    <form id="addForm">
+      <input type="text" id="titleInput" placeholder="本のタイトル" autocomplete="off" maxlength="200">
+      <button type="submit" id="addBtn">追加する</button>
+    </form>
+    <p class="form-msg" id="formMsg"></p>
+  </div>
+
+  <section id="recSection" hidden>
+    <div class="sec-head reveal">
+      <div class="over">Recommendations</div>
+      <h2>今週のおすすめ</h2>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+  </section>
+
+  <section>
+    <div class="sec-head reveal">
+      <div class="over">My Bookshelf</div>
+      <h2>本棚</h2>
+    </div>
+    <div class="grid" id="bookGrid"></div>
+    <p class="empty" id="emptyMsg" hidden>まだ本がありません。最初の1冊を追加してみてください。</p>
+  </section>
+
+  <footer>毎朝2時に、新しい本の情報と表紙が追加されます</footer>
+</div>
+
+<script>
+  var RELAY_URL = "https://niconico-comment.onrender.com/api/bookshelf/submit";
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function coverHTML(item, cls){
+    if (item.cover){
+      return '<div class="cover"><img src="' + esc(item.cover) + '" alt="' + esc(item.title) + 'の表紙" loading="lazy"></div>';
+    }
+    return '<div class="cover"></div>';
+  }
+
+  function render(data){
+    var books = data.books || [];
+    document.getElementById("count").textContent =
+      books.length ? "いま、本棚には " + books.length + " 冊" : "";
+
+    var grid = document.getElementById("bookGrid");
+    document.getElementById("emptyMsg").hidden = books.length > 0;
+    grid.innerHTML = books.map(function(b){
+      return '<article class="book reveal">' + coverHTML(b) +
+        "<h3>" + esc(b.title) + "</h3>" +
+        '<p class="meta">' + esc(b.author) + (b.year ? " ・ " + esc(b.year) + "年" : "") + "</p>" +
+        "</article>";
+    }).join("");
+
+    var rec = data.recommendations;
+    if (rec && rec.picks && rec.picks.length){
+      document.getElementById("recSection").hidden = false;
+      document.getElementById("recGrid").innerHTML = rec.picks.map(function(p){
+        var tag = p.type === "discovery"
+          ? '<span class="tag discovery">新しい扉</span>'
+          : '<span class="tag similar">あなたの好みから</span>';
+        return '<article class="rec-card reveal">' + coverHTML(p) +
+          '<div class="rec-body">' + tag +
+          "<h3>" + esc(p.title) + "</h3>" +
+          '<p class="meta">' + esc(p.author) + (p.year ? " ・ " + esc(p.year) + "年" : "") + "</p>" +
+          '<p class="reason">' + esc(p.reason) + "</p>" +
+          "</div></article>";
+      }).join("");
+    }
+    observeReveals();
+  }
+
+  var io = null;
+  function observeReveals(){
+    var els = document.querySelectorAll(".reveal:not(.in)");
+    if (!("IntersectionObserver" in window)){
+      els.forEach(function(el){ el.classList.add("in"); });
+      return;
+    }
+    if (!io){
+      io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, {threshold: 0.08});
+    }
+    els.forEach(function(el){ io.observe(el); });
+  }
+
+  async function loadData(){
+    if (window.BOOKS_DATA) return window.BOOKS_DATA;
+    var r = await fetch("data/books.json", {cache: "no-store"});
+    if (!r.ok) throw new Error("load failed");
+    return r.json();
+  }
+
+  loadData().then(render).catch(function(){
+    document.getElementById("emptyMsg").hidden = false;
+    document.getElementById("emptyMsg").textContent = "本棚を読み込めませんでした。";
+  });
+  observeReveals();
+
+  /* ---------- add form ---------- */
+  var form = document.getElementById("addForm");
+  var input = document.getElementById("titleInput");
+  var btn = document.getElementById("addBtn");
+  var msg = document.getElementById("formMsg");
+
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var title = input.value.trim();
+    if (!title) return;
+    btn.disabled = true;
+    msg.className = "form-msg";
+    msg.textContent = "送信しています…（少し時間がかかることがあります）";
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 90000);
+    try {
+      var r = await fetch(RELAY_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title: title}),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!r.ok) throw new Error("bad status");
+      input.value = "";
+      msg.className = "form-msg ok";
+      msg.textContent = "登録しました。明日の朝、表紙つきで本棚に並びます。";
+    } catch (err) {
+      clearTimeout(timer);
+      msg.className = "form-msg err";
+      msg.textContent = "今は送信できませんでした。時間をおいて、もう一度試してください。";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
