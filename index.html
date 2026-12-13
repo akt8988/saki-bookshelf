@@ -64,11 +64,11 @@
   .add-btn{
     display:flex;align-items:center;justify-content:center;gap:10px;
     width:100%;margin-top:36px;padding:17px 20px;
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);border:none;border-radius:12px;
     font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.08em;color:var(--ink);
-    cursor:pointer;transition:border-color .2s ease;
+    cursor:pointer;transition:background .2s ease;
   }
-  .add-btn:hover{border-color:var(--accent);background:var(--surface);}
+  .add-btn:hover{background:var(--line-faint);}
   .add-btn:active{transform:scale(.99);}
   .add-btn .plus{font-family:var(--sans);font-weight:300;font-size:21px;color:var(--accent);line-height:1;}
   .modal-overlay{
@@ -116,7 +116,7 @@
   /* ---------- recommendations ---------- */
   .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
   .rec-card{
-    background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;
+    background:var(--surface);border-radius:12px;
     padding:20px;display:flex;gap:18px;
   }
   .rec-card .cover{
