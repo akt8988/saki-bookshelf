@@ -4,25 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>私の本棚</title>
-<meta name="description" content="お気に入りの本を集める、小さな本棚です。">
-<meta name="theme-color" content="#F6F1E9">
+<meta name="description" content="私の本棚">
+<meta name="theme-color" content="#F7F2EA">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   :root{
     color-scheme: light;
-    --bg:#F6F1E9;
-    --surface:#FFFDF8;
-    --ink:#4A4038;
-    --sub:#8A7A66;
-    --muted:#AC9B83;
-    --line:#E3D9C7;
+    --bg:#F7F2EA;
+    --surface:#FCFAF4;
+    --ink:#3F372D;
+    --sub:#7D6F5C;
+    --muted:#A08E76;
+    --faint:#BBA98F;
+    --line:#DFD3BC;
+    --line-soft:#E9E0CE;
+    --line-faint:#F0E9DB;
     --accent:#A4713F;
     --accent-deep:#8A5A2E;
     --chip:#EFE6D6;
     --chip2:#E9E4D8;
-    --shadow:0 10px 30px rgba(112, 88, 58, .10);
     --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","MS Mincho",serif;
     --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
   }
@@ -38,23 +40,31 @@
   .wrap{max-width:880px;margin:0 auto;}
 
   /* ---------- header ---------- */
-  header{padding:56px 0 8px;text-align:left;}
+  header{padding:64px 0 8px;text-align:left;}
+  .top-rule{
+    height:1px;background:var(--ink);margin-bottom:34px;
+    transform-origin:left;animation:drawRule .7s cubic-bezier(.22,1,.36,1) both;
+  }
   .over{
-    font-size:11px;letter-spacing:.34em;color:var(--muted);
+    font-size:10.5px;letter-spacing:.38em;color:var(--faint);
     text-transform:uppercase;margin-bottom:14px;font-weight:600;
   }
   h1{
     font-family:var(--serif);font-weight:600;
-    font-size:44px;letter-spacing:.08em;line-height:1.25;
+    font-size:46px;letter-spacing:.05em;line-height:1.25;
   }
-  .lead{margin-top:14px;color:var(--sub);font-size:14.5px;}
-  .count{margin-top:6px;color:var(--muted);font-size:12.5px;letter-spacing:.06em;}
+  .count{display:flex;align-items:baseline;gap:8px;margin-top:22px;min-height:1em;}
+  .count .num{
+    font-size:56px;font-weight:300;line-height:1;letter-spacing:-.02em;color:var(--ink);
+  }
+  .count .unit{font-size:15px;color:var(--sub);}
+  .count .note{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-left:6px;}
 
   /* ---------- add form ---------- */
   .add-card{
-    margin-top:34px;background:var(--surface);
-    border:1px solid var(--line);border-radius:18px;
-    padding:22px 22px 18px;box-shadow:var(--shadow);
+    margin-top:36px;background:var(--surface);
+    border:1px solid var(--line-soft);border-radius:12px;
+    padding:22px 22px 18px;
   }
   .add-card h2{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.05em;}
   .add-card p{color:var(--sub);font-size:13px;margin-top:4px;}
@@ -79,29 +89,29 @@
   .form-msg.err{color:#B0552F;}
 
   /* ---------- sections ---------- */
-  section{margin-top:52px;}
-  .sec-head{margin-bottom:20px;}
+  section{margin-top:56px;}
+  .sec-head{margin-bottom:22px;border-top:1px solid var(--line);padding-top:20px;}
   .sec-head .over{margin-bottom:6px;}
-  .sec-head h2{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.06em;}
+  .sec-head h2{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.05em;}
 
   /* ---------- recommendations ---------- */
   .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
   .rec-card{
-    background:var(--surface);border:1px solid var(--line);border-radius:18px;
-    padding:20px;display:flex;gap:18px;box-shadow:var(--shadow);
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;
+    padding:20px;display:flex;gap:18px;
   }
   .rec-card .cover{
-    width:104px;flex-shrink:0;aspect-ratio:3/4;border-radius:8px;overflow:hidden;
-    background:#EFE9DD;box-shadow:0 4px 14px rgba(112,88,58,.16);
+    width:104px;flex-shrink:0;aspect-ratio:3/4;border-radius:6px;overflow:hidden;
+    background:#EFE9DD;box-shadow:0 0 0 1px var(--line-soft),0 2px 8px rgba(112,88,58,.10);
   }
   .rec-card .cover img{width:100%;height:100%;object-fit:cover;display:block;}
   .rec-body{min-width:0;}
   .tag{
-    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;
-    padding:3px 10px;border-radius:999px;margin-bottom:8px;
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;
+    padding-bottom:3px;margin-bottom:10px;border-bottom:2px solid;
   }
-  .tag.similar{background:var(--chip);color:var(--accent-deep);}
-  .tag.discovery{background:var(--chip2);color:#6E6252;}
+  .tag.similar{color:var(--accent-deep);border-color:var(--accent);}
+  .tag.discovery{color:#6E6252;border-color:#C9BBA3;}
   .rec-body h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.4;}
   .meta{color:var(--muted);font-size:12.5px;margin-top:3px;}
   .reason{color:var(--sub);font-size:13.5px;margin-top:8px;line-height:1.75;}
@@ -111,8 +121,8 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 20px;
   }
   .book .cover{
-    aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#EFE9DD;
-    box-shadow:0 6px 18px rgba(112,88,58,.14);
+    aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#EFE9DD;
+    box-shadow:0 0 0 1px var(--line-soft),0 2px 8px rgba(112,88,58,.10);
   }
   .book .cover img{width:100%;height:100%;object-fit:cover;display:block;}
   .book h3{font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.5;margin-top:10px;}
@@ -120,21 +130,37 @@
   .empty{color:var(--muted);font-size:14px;padding:12px 0;}
 
   footer{
-    margin-top:72px;padding-top:20px;border-top:1px solid var(--line);
+    margin-top:72px;padding-top:20px;border-top:1px solid var(--line-soft);
     color:var(--muted);font-size:12.5px;text-align:center;letter-spacing:.04em;
   }
 
   /* ---------- motion ---------- */
-  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;}
+  @keyframes riseIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:none;}
+  }
+  @keyframes drawRule{
+    from{transform:scaleX(0);}
+    to{transform:scaleX(1);}
+  }
+  .rise{opacity:0;animation:riseIn .6s cubic-bezier(.22,1,.36,1) forwards;}
+  .d1{animation-delay:.10s;}
+  .d2{animation-delay:.20s;}
+  .d3{animation-delay:.30s;}
+  .d4{animation-delay:.42s;}
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);}
   .reveal.in{opacity:1;transform:none;}
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none;}
+    .rise{opacity:1;animation:none;}
+    .top-rule{animation:none;}
   }
 
   @media (max-width:640px){
     body{padding:0 16px 52px;}
-    header{padding-top:40px;}
-    h1{font-size:34px;}
+    header{padding-top:44px;}
+    h1{font-size:35px;}
+    .count .num{font-size:44px;}
     .rec-grid{grid-template-columns:1fr;}
     .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:22px 14px;}
     form{flex-direction:row;}
@@ -146,13 +172,13 @@
 <div class="wrap">
 
   <header>
-    <div class="over reveal">Reading Record</div>
-    <h1 class="reveal">私の本棚</h1>
-    <p class="lead reveal">お気に入りの本を集める、小さな本棚です。</p>
-    <p class="count reveal" id="count"></p>
+    <div class="top-rule"></div>
+    <div class="over rise d1">Reading Record</div>
+    <h1 class="rise d2">私の本棚</h1>
+    <p class="count rise d3" id="count"></p>
   </header>
 
-  <div class="add-card reveal">
+  <div class="add-card rise d4">
     <h2>新しい本を追加</h2>
     <p>タイトルだけで大丈夫です。著者や出版年、表紙は夜のうちに調べて並べます。</p>
     <form id="addForm">
@@ -179,7 +205,7 @@
     <p class="empty" id="emptyMsg" hidden>まだ本がありません。最初の1冊を追加してみてください。</p>
   </section>
 
-  <footer>毎朝2時に、新しい本の情報と表紙が追加されます</footer>
+  <footer>夜中の2時に、新しい本の情報と表紙が追加されます</footer>
 </div>
 
 <script>
@@ -200,8 +226,8 @@
 
   function render(data){
     var books = data.books || [];
-    document.getElementById("count").textContent =
-      books.length ? "いま、本棚には " + books.length + " 冊" : "";
+    document.getElementById("count").innerHTML =
+      books.length ? '<span class="num">' + books.length + '</span><span class="unit">冊</span><span class="note">の本が並んでいます</span>' : "";
 
     var grid = document.getElementById("bookGrid");
     document.getElementById("emptyMsg").hidden = books.length > 0;
